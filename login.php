@@ -1,7 +1,8 @@
 <?php
 require 'koneksi.php';
 require __DIR__ . '/includes/layout.php';
-session_start();
+require_once __DIR__ . '/includes/session_helper.php';
+dlsb_session_init();
 
 // Jika sudah login, arahkan ke halaman sesuai role
 if (isset($_SESSION['role'])) {
@@ -28,9 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($tipe_login === 'admin') {
             // Admin hardcode sederhana
             if ($username === 'admin_ti' && $password === 'admin123') {
-                $_SESSION['role'] = 'admin';
-                $_SESSION['nama'] = 'Administrator';
-                $_SESSION['nim']  = null;
+                dlsb_set_auth('admin', 'Administrator', null);
 
                 header("Location: index.php");
                 exit;
@@ -60,9 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // Cek password hash
                 if (password_verify($password, $mhs['password'])) {
                     // Sukses login
-                    $_SESSION['role'] = 'mahasiswa';
-                    $_SESSION['nim']  = $mhs['nim'];
-                    $_SESSION['nama'] = $mhs['nama'];
+                    dlsb_set_auth('mahasiswa', $mhs['nama'], $mhs['nim']);
 
                     header("Location: peminjaman.php");
                     exit;
